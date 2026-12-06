@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Service Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18233f;
+      --border: #273558;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --accent: #5b8cff;
+      --accent-hover: #4577f5;
+      --danger: #e55365;
+      --danger-hover: #cc3e50;
+      --success: #2ec27e;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #5b8cff, #7c5cff);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 650;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill strong { color: var(--text); }
+
+    .card {
+      background: rgba(18, 26, 47, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-wrapper {
+      max-width: 420px;
+      margin: 48px auto;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .field { margin-bottom: 14px; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .btn-full { width: 100%; }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .banner.show { display: block; }
+    .banner.error { background: rgba(229, 83, 101, 0.15); border: 1px solid rgba(229, 83, 101, 0.5); color: #ffb3bc; }
+    .banner.success { background: rgba(46, 194, 126, 0.15); border: 1px solid rgba(46, 194, 126, 0.5); color: #9ff2c9; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-align: center;
+      background: rgba(11, 16, 32, 0.55);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(91, 140, 255, 0.1);
+    }
+
+    .dropzone p { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .gallery-header h2, .studio h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .thumb-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .thumb-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .thumb-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(91, 140, 255, 0.35); }
+
+    .thumb-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      background: #070b16;
+    }
+
+    .thumb-meta {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .thumb-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .thumb-dims { color: var(--muted); }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .preview-box {
+      background: #070b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 220px;
+      max-height: 360px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .preview-box img {
+      max-width: 100%;
+      max-height: 356px;
+      object-fit: contain;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .meta-grid span { color: var(--muted); display: block; font-size: 0.75rem; }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      font-weight: 650;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 10px 0 14px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">IS</div>
+        <div>
+          <h1>Image Service Studio</h1>
+          <p class="subtitle">Upload, inspect, transform, and manage your images</p>
+        </div>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <span class="pill">Signed in as <strong id="currentUsername"></strong></span>
+        <button id="logoutBtn" class="btn-secondary" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert"></div>
+
+    <!-- Auth View -->
+    <section id="authView" class="auth-wrapper card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Sign in</button>
+        <button id="tabRegister" class="tab-btn" type="button">Create account</button>
+      </div>
+      <form id="authForm">
+        <div class="field">
+          <label for="authUsername">Username</label>
+          <input id="authUsername" type="text" autocomplete="username" minlength="3" required />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required />
+        </div>
+        <button id="authSubmitBtn" class="btn-primary btn-full" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <!-- App Workspace -->
+    <main id="appView" class="workspace hidden">
+      <section class="card">
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <strong>Drop an image here or click to upload</strong>
+          <p>Supports PNG, JPEG, GIF, BMP up to 10 MB</p>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/gif,image/bmp" class="hidden" />
+        </div>
+
+        <div class="gallery-header">
+          <h2>Your Images</h2>
+          <button id="refreshBtn" class="btn-secondary" type="button">Refresh</button>
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid"></div>
+        <div id="galleryEmpty" class="empty-state hidden">No images uploaded yet. Drop one above to get started.</div>
+
+        <div id="paginationBar" class="pagination hidden">
+          <button id="prevPageBtn" class="btn-secondary" type="button">Previous</button>
+          <span id="pageInfo">Page 1</span>
+          <button id="nextPageBtn" class="btn-secondary" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="card studio">
+        <h2>Inspector &amp; Transform Studio</h2>
+        <div id="studioEmpty" class="empty-state">Select an image from the gallery to preview, transform, download, or delete it.</div>
+
+        <div id="studioContent" class="hidden">
+          <div class="preview-box">
+            <img id="previewImg" alt="Selected image preview" />
+          </div>
+
+          <div class="meta-grid">
+            <div><span>Filename</span><strong id="metaName"></strong></div>
+            <div><span>Format</span><strong id="metaFormat"></strong></div>
+            <div><span>Dimensions</span><strong id="metaDims"></strong></div>
+            <div><span>Size</span><strong id="metaSize"></strong></div>
+          </div>
+
+          <form id="transformForm">
+            <div class="section-title">Resize</div>
+            <div class="row-2">
+              <div class="field">
+                <label for="resizeWidth">Width (px)</label>
+                <input id="resizeWidth" type="number" min="1" max="10000" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="resizeHeight">Height (px)</label>
+                <input id="resizeHeight" type="number" min="1" max="10000" placeholder="Auto" />
+              </div>
+            </div>
+            <div class="checks">
+              <label class="check-label">
+                <input id="keepAspect" type="checkbox" checked /> Keep aspect ratio
+              </label>
+            </div>
+
+            <div class="section-title">Crop (optional)</div>
+            <div class="row-4">
+              <div class="field">
+                <label for="cropX">X</label>
+                <input id="cropX" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="cropY">Y</label>
+                <input id="cropY" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="cropW">Width</label>
+                <input id="cropW" type="number" min="1" placeholder="-" />
+              </div>
+              <div class="field">
+                <label for="cropH">Height</label>
+                <input id="cropH" type="number" min="1" placeholder="-" />
+              </div>
+            </div>
+
+            <div class="section-title">Orientation, Format &amp; Filters</div>
+            <div class="row-2">
+              <div class="field">
+                <label for="rotateDeg">Rotate (degrees)</label>
+                <input id="rotateDeg" type="number" step="1" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="outputFormat">Output format</label>
+                <select id="outputFormat">
+                  <option value="">Keep original</option>
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPEG</option>
+                  <option value="gif">GIF</option>
+                  <option value="bmp">BMP</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="checks">
+              <label class="check-label"><input id="flipCheck" type="checkbox" /> Flip vertical</label>
+              <label class="check-label"><input id="mirrorCheck" type="checkbox" /> Mirror horizontal</label>
+              <label class="check-label"><input id="grayCheck" type="checkbox" /> Grayscale</label>
+              <label class="check-label"><input id="sepiaCheck" type="checkbox" /> Sepia</label>
+            </div>
+
+            <div class="action-row">
+              <button id="transformBtn" class="btn-primary" type="submit">Apply Transform</button>
+              <button id="downloadBtn" class="btn-secondary" type="button">Download</button>
+              <button id="deleteBtn" class="btn-danger" type="button">Delete</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "image_service_token";
+    const USER_KEY = "image_service_user";
+
+    const state = {
+      mode: "login",
+      token: localStorage.getItem(TOKEN_KEY) || "",
+      username: localStorage.getItem(USER_KEY) || "",
+      page: 0,
+      limit: 12,
+      totalPages: 0,
+      images: [],
+      selectedId: null,
+      blobUrls: new Map()
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showBanner(message, type = "error") {
+      const banner = el("banner");
+      banner.textContent = message;
+      banner.className = `banner show ${type}`;
+    }
+
+    function clearBanner() {
+      const banner = el("banner");
+      banner.className = "banner";
+      banner.textContent = "";
+    }
+
+    function setAuthMode(mode) {
+      state.mode = mode;
+      el("tabLogin").classList.toggle("active", mode === "login");
+      el("tabRegister").classList.toggle("active", mode === "register");
+      el("authSubmitBtn").textContent = mode === "login" ? "Sign in" : "Create account";
+      el("authPassword").autocomplete = mode === "login" ? "current-password" : "new-password";
+      clearBanner();
+    }
+
+    function setSession(token, username) {
+      state.token = token;
+      state.username = username;
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, username);
+      renderShell();
+      loadGallery();
+    }
+
+    function clearSession() {
+      state.token = "";
+      state.username = "";
+      state.images = [];
+      state.selectedId = null;
+      revokeAllBlobs();
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      renderShell();
+    }
+
+    function revokeAllBlobs() {
+      for (const url of state.blobUrls.values()) {
+        URL.revokeObjectURL(url);
+      }
+      state.blobUrls.clear();
+    }
+
+    function renderShell() {
+      const authed = Boolean(state.token);
+      el("authView").classList.toggle("hidden", authed);
+      el("appView").classList.toggle("hidden", !authed);
+      el("userBar").classList.toggle("hidden", !authed);
+      el("currentUsername").textContent = state.username;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (state.token) {
+        headers.set("Authorization", `Bearer ${state.token}`);
+      }
+      const response = await fetch(path, { ...options, headers });
+      if (response.status === 401 && state.token && !path.startsWith("/api/auth/")) {
+        clearSession();
+        showBanner("Your session expired. Please sign in again.", "error");
+        throw new Error("Unauthorized");
+      }
+      return response;
+    }
+
+    async function parseError(response) {
+      try {
+        const data = await response.json();
+        if (data.details && typeof data.details === "object") {
+          const first = Object.values(data.details)[0];
+          if (first) return first;
+        }
+        return data.message || data.error || `Request failed (${response.status})`;
+      } catch {
+        return `Request failed (${response.status})`;
+      }
+    }
+
+    async function fetchImageBlobUrl(id) {
+      if (state.blobUrls.has(id)) {
+        return state.blobUrls.get(id);
+      }
+      const res = await apiFetch(`/api/images/${id}`);
+      if (!res.ok) {
+        throw new Error(await parseError(res));
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      state.blobUrls.set(id, url);
+      return url;
+    }
+
+    async function loadGallery() {
+      if (!state.token) return;
+      try {
+        const res = await apiFetch(`/api/images?page=${state.page}&limit=${state.limit}`);
+        if (!res.ok) {
+          showBanner(await parseError(res), "error");
+          return;
+        }
+        const pageData = await res.json();
+        state.images = pageData.content || [];
+        state.totalPages = pageData.totalPages || 0;
+        renderGallery();
+      } catch (err) {
+        if (err.message !== "Unauthorized") {
+          showBanner("Failed to load images: " + err.message, "error");
+        }
+      }
+    }
+
+    function renderGallery() {
+      const grid = el("galleryGrid");
+      const empty = el("galleryEmpty");
+      const pagination = el("paginationBar");
+      grid.innerHTML = "";
+
+      if (state.images.length === 0) {
+        empty.classList.remove("hidden");
+        pagination.classList.add("hidden");
+        renderStudio();
+        return;
+      }
+
+      empty.classList.add("hidden");
+      pagination.classList.toggle("hidden", state.totalPages <= 1);
+      el("pageInfo").textContent = `Page ${state.page + 1} of ${Math.max(1, state.totalPages)}`;
+      el("prevPageBtn").disabled = state.page <= 0;
+      el("nextPageBtn").disabled = state.page + 1 >= state.totalPages;
+
+      if (!state.images.some((img) => img.id === state.selectedId)) {
+        state.selectedId = state.images[0].id;
+      }
+
+      for (const img of state.images) {
+        const card = document.createElement("div");
+        card.className = "thumb-card" + (img.id === state.selectedId ? " selected" : "");
+        card.onclick = () => {
+          state.selectedId = img.id;
+          renderGallery();
+        };
+
+        const imageEl = document.createElement("img");
+        imageEl.className = "thumb-img";
+        imageEl.alt = img.originalFilename;
+
+        const meta = document.createElement("div");
+        meta.className = "thumb-meta";
+        const name = document.createElement("div");
+        name.className = "thumb-name";
+        name.textContent = img.originalFilename;
+        const dims = document.createElement("div");
+        dims.className = "thumb-dims";
+        dims.textContent = `${img.width}×${img.height} • ${img.format.toUpperCase()}`;
+
+        meta.append(name, dims);
+        card.append(imageEl, meta);
+        grid.appendChild(card);
+
+        fetchImageBlobUrl(img.id)
+          .then((url) => { imageEl.src = url; })
+          .catch(() => {});
+      }
+
+      renderStudio();
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderStudio() {
+      const selected = state.images.find((img) => img.id === state.selectedId);
+      el("studioEmpty").classList.toggle("hidden", Boolean(selected));
+      el("studioContent").classList.toggle("hidden", !selected);
+      if (!selected) return;
+
+      el("metaName").textContent = selected.originalFilename;
+      el("metaFormat").textContent = `${selected.format.toUpperCase()} (${selected.contentType})`;
+      el("metaDims").textContent = `${selected.width} × ${selected.height} px`;
+      el("metaSize").textContent = formatBytes(selected.sizeBytes);
+
+      const preview = el("previewImg");
+      preview.removeAttribute("src");
+      fetchImageBlobUrl(selected.id)
+        .then((url) => { preview.src = url; })
+        .catch((err) => showBanner(err.message, "error"));
+    }
+
+    async function uploadFile(file) {
+      if (!file) return;
+      clearBanner();
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await apiFetch("/api/images", { method: "POST", body: formData });
+        if (!res.ok) {
+          showBanner(await parseError(res), "error");
+          return;
+        }
+        const created = await res.json();
+        state.page = 0;
+        state.selectedId = created.id;
+        showBanner(`Uploaded "${created.originalFilename}"`, "success");
+        await loadGallery();
+      } catch (err) {
+        if (err.message !== "Unauthorized") {
+          showBanner("Upload failed: " + err.message, "error");
+        }
+      }
+    }
+
+    function intOrNull(id) {
+      const raw = el(id).value.trim();
+      return raw === "" ? null : Number.parseInt(raw, 10);
+    }
+
+    el("tabLogin").addEventListener("click", () => setAuthMode("login"));
+    el("tabRegister").addEventListener("click", () => setAuthMode("register"));
+    el("logoutBtn").addEventListener("click", () => {
+      clearBanner();
+      clearSession();
+    });
+
+    el("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearBanner();
+      const username = el("authUsername").value.trim();
+      const password = el("authPassword").value;
+      const endpoint = state.mode === "login" ? "/api/auth/login" : "/api/auth/register";
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          showBanner(await parseError(res), "error");
+          return;
+        }
+        const data = await res.json();
+        el("authForm").reset();
+        setSession(data.token, data.username);
+      } catch (err) {
+        showBanner("Authentication request failed: " + err.message, "error");
+      }
+    });
+
+    const dropzone = el("dropzone");
+    const fileInput = el("fileInput");
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        uploadFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) {
+        uploadFile(fileInput.files[0]);
+        fileInput.value = "";
+      }
+    });
+
+    el("refreshBtn").addEventListener("click", loadGallery);
+    el("prevPageBtn").addEventListener("click", () => {
+      if (state.page > 0) {
+        state.page -= 1;
+        loadGallery();
+      }
+    });
+    el("nextPageBtn").addEventListener("click", () => {
+      if (state.page + 1 < state.totalPages) {
+        state.page += 1;
+        loadGallery();
+      }
+    });
+
+    el("transformForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      clearBanner();
+
+      const rw = intOrNull("resizeWidth");
+      const rh = intOrNull("resizeHeight");
+      const resize = (rw !== null || rh !== null)
+        ? { width: rw, height: rh, keepAspectRatio: el("keepAspect").checked }
+        : null;
+
+      const cw = intOrNull("cropW");
+      const ch = intOrNull("cropH");
+      const crop = (cw !== null || ch !== null)
+        ? { x: intOrNull("cropX") ?? 0, y: intOrNull("cropY") ?? 0, width: cw, height: ch }
+        : null;
+
+      const rotate = intOrNull("rotateDeg");
+      const format = el("outputFormat").value || null;
+      const grayscale = el("grayCheck").checked;
+      const sepia = el("sepiaCheck").checked;
+      const filters = (grayscale || sepia) ? { grayscale, sepia } : null;
+
+      const payload = {
+        transformations: {
+          resize,
+          crop,
+          rotate,
+          flip: el("flipCheck").checked,
+          mirror: el("mirrorCheck").checked,
+          format,
+          filters
+        }
+      };
+
+      const btn = el("transformBtn");
+      btn.disabled = true;
+      try {
+        const res = await apiFetch(`/api/images/${state.selectedId}/transform`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          showBanner(await parseError(res), "error");
+          return;
+        }
+        const transformed = await res.json();
+        state.page = 0;
+        state.selectedId = transformed.id;
+        showBanner(`Created transformed image "${transformed.originalFilename}"`, "success");
+        await loadGallery();
+      } catch (err) {
+        if (err.message !== "Unauthorized") {
+          showBanner("Transform failed: " + err.message, "error");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el("downloadBtn").addEventListener("click", async () => {
+      const selected = state.images.find((img) => img.id === state.selectedId);
+      if (!selected) return;
+      try {
+        const url = await fetchImageBlobUrl(selected.id);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = selected.originalFilename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } catch (err) {
+        showBanner("Download failed: " + err.message, "error");
+      }
+    });
+
+    el("deleteBtn").addEventListener("click", async () => {
+      const selected = state.images.find((img) => img.id === state.selectedId);
+      if (!selected) return;
+      clearBanner();
+
+      try {
+        const res = await apiFetch(`/api/images/${selected.id}`, { method: "DELETE" });
+        if (!res.ok) {
+          showBanner(await parseError(res), "error");
+          return;
+        }
+        const cachedUrl = state.blobUrls.get(selected.id);
+        if (cachedUrl) {
+          URL.revokeObjectURL(cachedUrl);
+          state.blobUrls.delete(selected.id);
+        }
+        state.selectedId = null;
+        showBanner(`Deleted "${selected.originalFilename}"`, "success");
+        await loadGallery();
+      } catch (err) {
+        if (err.message !== "Unauthorized") {
+          showBanner("Delete failed: " + err.message, "error");
+        }
+      }
+    });
+
+    renderShell();
+    if (state.token) {
+      loadGallery();
+    }
+  </script>
+</body>
+</html>
